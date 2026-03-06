@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | Secure TLS Project</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container navbar-inner">
+            <div class="brand">Secure<span>TLS</span> Profile</div>
+
+            <div class="nav-links">
+                <a class="btn btn-secondary" href="/">Dashboard</a>
+                {% if role == "admin" %}
+                    <a class="btn btn-secondary" href="/admin">Admin Panel</a>
+                {% endif %}
+                <a class="btn btn-danger" href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container hero">
+        <div class="hero-grid">
+            <div class="card card-lg">
+                <div class="profile-header">
+                    <div class="avatar-circle">
+                        {{ current_user.username[0]|upper }}
+                    </div>
+
+                    <div class="profile-header-text">
+                        <h1>Foydalanuvchi profili</h1>
+                        <p class="muted">
+                            Bu sahifada sizning account va sertifikat ma’lumotlaringiz ko‘rinadi.
+                        </p>
+
+                        <div class="btn-row">
+                            {% if role == "admin" %}
+                                <span class="badge badge-admin">Admin</span>
+                            {% else %}
+                                <span class="badge badge-user">User</span>
+                            {% endif %}
+
+                            {% if cert_info %}
+                                <span class="badge {{ cert_info.css }}">
+                                    Certificate: {{ cert_info.label }}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-grid section-space">
+                    <div class="info-item">
+                        <small>Username</small>
+                        <strong>{{ current_user.username }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <small>Role</small>
+                        <strong>{{ current_user.role }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <small>Last Login</small>
+                        <strong>{{ current_user.last_login if current_user.last_login else "—" }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <small>Password</small>
+                        <strong>Argon2id hashed</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-lg">
+                <h2>Certificate Status</h2>
+
+                <div class="stats-grid profile-stats">
+                    <div class="stat-card">
+                        <div class="stat-label">Status</div>
+                        <div class="stat-value profile-small-value">
+                            {{ cert_info.label if cert_info else "Unknown" }}
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-label">Days Left</div>
+                        <div class="stat-value profile-small-value">
+                            {% if cert_info and cert_info.days_left is not none %}
+                                {{ cert_info.days_left }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-label">Issuer</div>
+                        <div class="profile-text-block">
+                            {{ current_user.cert_issuer if current_user.cert_issuer else "—" }}
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-label">Serial</div>
+                        <div class="profile-text-block">
+                            {{ current_user.cert_serial if current_user.cert_serial else "—" }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-lg section-space">
+            <h2>Sertifikat tafsilotlari</h2>
+
+            <div class="table-wrap">
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>Subject</th>
+                            <td>{{ current_user.cert_subject if current_user.cert_subject else "—" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Issuer</th>
+                            <td>{{ current_user.cert_issuer if current_user.cert_issuer else "—" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Serial</th>
+                            <td>{{ current_user.cert_serial if current_user.cert_serial else "—" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Valid From</th>
+                            <td>{{ current_user.cert_valid_from if current_user.cert_valid_from else "—" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Valid To</th>
+                            <td>{{ current_user.cert_valid_to if current_user.cert_valid_to else "—" }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card card-lg section-space">
+            <h2>Account xavfsizligi</h2>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <small>Transport Layer</small>
+                    <strong>HTTPS / TLS</strong>
+                </div>
+
+                <div class="info-item">
+                    <small>Client Authentication</small>
+                    <strong>mTLS Enabled</strong>
+                </div>
+
+                <div class="info-item">
+                    <small>Password Security</small>
+                    <strong>Argon2id</strong>
+                </div>
+
+                <div class="info-item">
+                    <small>Session State</small>
+                    <strong>Authenticated</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

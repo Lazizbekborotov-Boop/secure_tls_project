@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Secure TLS Project</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container navbar-inner">
+            <div class="brand">Secure<span>TLS</span> Project</div>
+
+            <div class="nav-links">
+                <a class="btn btn-secondary" href="/">Dashboard</a>
+                {% if username %}
+                    <a class="btn btn-secondary" href="/profile">Profile</a>
+                    {% if role == "admin" %}
+                        <a class="btn btn-secondary" href="/admin">Admin Panel</a>
+                    {% endif %}
+                    <a class="btn btn-danger" href="/logout">Logout</a>
+                {% else %}
+                    <a class="btn btn-secondary" href="/login">Login</a>
+                    <a class="btn btn-primary" href="/register">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="container hero">
+        <div class="hero-grid">
+            <div class="card card-lg">
+                <h1>Xavfsiz boshqaruv paneli</h1>
+
+                {% if username and current_user %}
+                    <p class="muted">
+                        Xush kelibsiz, <strong>{{ username }}</strong>. Tizimga muvaffaqiyatli kirdingiz.
+                    </p>
+
+                    {% if role == "admin" %}
+                        <span class="badge badge-admin">Admin</span>
+                    {% else %}
+                        <span class="badge badge-user">User</span>
+                    {% endif %}
+
+                    {% if current_user_cert %}
+                        <div class="btn-row" style="margin-top: 14px;">
+                            <span class="badge {{ current_user_cert.css }}">
+                                Certificate: {{ current_user_cert.label }}
+                            </span>
+                            {% if current_user_cert.days_left is not none %}
+                                <span class="badge badge-user">
+                                    {{ current_user_cert.days_left }} kun qoldi
+                                </span>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                    <div class="btn-row" style="margin-top: 18px;">
+                        <a class="btn btn-primary" href="/profile">Profile</a>
+                        {% if role == "admin" %}
+                            <a class="btn btn-secondary" href="/admin">Admin Panel</a>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <p class="muted">
+                        Siz tizimga kirmagansiz. Login yoki register orqali davom eting.
+                    </p>
+                    <div class="btn-row">
+                        <a class="btn btn-primary" href="/login">Login</a>
+                        <a class="btn btn-secondary" href="/register">Register</a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="card card-lg">
+                <h2>Tizim holati</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <small>Transport Security</small>
+                        <strong>HTTPS / TLS</strong>
+                    </div>
+                    <div class="info-item">
+                        <small>Client Authentication</small>
+                        <strong>mTLS Enabled</strong>
+                    </div>
+                    <div class="info-item">
+                        <small>Password Security</small>
+                        <strong>Argon2id</strong>
+                    </div>
+                    <div class="info-item">
+                        <small>Current Role</small>
+                        <strong>{{ role if role else "Guest" }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Jami foydalanuvchilar</div>
+                <div class="stat-value">{{ total_users }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Adminlar</div>
+                <div class="stat-value">{{ total_admins }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Oddiy userlar</div>
+                <div class="stat-value">{{ total_normal_users }}</div>
+            </div>
+        </div>
+
+        {% if username and current_user %}
+        <div class="card card-lg section-space">
+            <h2>Mening sertifikat ma’lumotlarim</h2>
+            <div class="table-wrap">
+                <table>
+                    <tbody>
+                        <tr><th>Subject</th><td>{{ current_user.cert_subject if current_user.cert_subject else "—" }}</td></tr>
+                        <tr><th>Issuer</th><td>{{ current_user.cert_issuer if current_user.cert_issuer else "—" }}</td></tr>
+                        <tr><th>Serial</th><td>{{ current_user.cert_serial if current_user.cert_serial else "—" }}</td></tr>
+                        <tr><th>Valid From</th><td>{{ current_user.cert_valid_from if current_user.cert_valid_from else "—" }}</td></tr>
+                        <tr><th>Valid To</th><td>{{ current_user.cert_valid_to if current_user.cert_valid_to else "—" }}</td></tr>
+                        <tr><th>Last Login</th><td>{{ current_user.last_login if current_user.last_login else "—" }}</td></tr>
+                        <tr><th>Password Status</th><td><span class="badge badge-safe">Argon2id hashed</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

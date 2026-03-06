@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Secure TLS Project</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container navbar-inner">
+            <div class="brand">Secure<span>TLS</span> Admin</div>
+
+            <div class="nav-links">
+                <a class="btn btn-secondary" href="/">Dashboard</a>
+                <a class="btn btn-secondary" href="/profile">Profile</a>
+                <a class="btn btn-danger" href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container hero">
+        <div class="hero-grid">
+            <div class="card card-lg">
+                <h1>Admin nazorat paneli</h1>
+                <p class="muted">
+                    Bu yerda foydalanuvchilar, sertifikatlar va tizim holatini boshqarishingiz mumkin.
+                </p>
+                <span class="badge badge-admin">Full Admin Access</span>
+            </div>
+
+            <div class="card card-lg">
+                <h2>Sertifikat statistikasi</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <small>Valid</small>
+                        <strong>{{ valid_count }}</strong>
+                    </div>
+                    <div class="info-item">
+                        <small>Expiring Soon</small>
+                        <strong>{{ expiring_count }}</strong>
+                    </div>
+                    <div class="info-item">
+                        <small>Expired</small>
+                        <strong>{{ expired_count }}</strong>
+                    </div>
+                    <div class="info-item">
+                        <small>Total Users</small>
+                        <strong>{{ total_users }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Jami foydalanuvchilar</div>
+                <div class="stat-value">{{ total_users }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Adminlar</div>
+                <div class="stat-value">{{ total_admins }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Oddiy userlar</div>
+                <div class="stat-value">{{ total_normal_users }}</div>
+            </div>
+        </div>
+
+        <div class="card card-lg section-space">
+            <h2>Mini Analytics</h2>
+
+            <div class="mini-chart-grid">
+                <div class="mini-chart-item">
+                    <div class="mini-chart-label">Valid</div>
+                    <div class="mini-bar-wrap">
+                        <div
+                            class="mini-bar mini-bar-valid"
+                            style="width: {% if total_users > 0 %}{{ (valid_count / total_users * 100) | round(0) }}{% else %}0{% endif %}%"
+                        ></div>
+                    </div>
+                    <div class="mini-chart-value">{{ valid_count }}</div>
+                </div>
+
+                <div class="mini-chart-item">
+                    <div class="mini-chart-label">Expiring</div>
+                    <div class="mini-bar-wrap">
+                        <div
+                            class="mini-bar mini-bar-warning"
+                            style="width: {% if total_users > 0 %}{{ (expiring_count / total_users * 100) | round(0) }}{% else %}0{% endif %}%"
+                        ></div>
+                    </div>
+                    <div class="mini-chart-value">{{ expiring_count }}</div>
+                </div>
+
+                <div class="mini-chart-item">
+                    <div class="mini-chart-label">Expired</div>
+                    <div class="mini-bar-wrap">
+                        <div
+                            class="mini-bar mini-bar-danger"
+                            style="width: {% if total_users > 0 %}{{ (expired_count / total_users * 100) | round(0) }}{% else %}0{% endif %}%"
+                        ></div>
+                    </div>
+                    <div class="mini-chart-value">{{ expired_count }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-lg section-space">
+            <div class="admin-toolbar">
+                <div>
+                    <h2>Foydalanuvchilar va sertifikatlar</h2>
+                    <p class="muted">
+                        Search, filter, sort va pagination yordamida jadvalni boshqaring.
+                    </p>
+                </div>
+
+                <div class="admin-filters">
+                    <input
+                        type="text"
+                        id="userSearch"
+                        placeholder="Username yoki serial bo‘yicha qidiring..."
+                    >
+
+                    <select id="roleFilter">
+                        <option value="all">Barcha rollar</option>
+                        <option value="admin">admin</option>
+                        <option value="user">user</option>
+                    </select>
+
+                    <select id="certFilter">
+                        <option value="all">Barcha sertifikatlar</option>
+                        <option value="Valid">Valid</option>
+                        <option value="Expiring Soon">Expiring Soon</option>
+                        <option value="Expired">Expired</option>
+                        <option value="Unknown">Unknown</option>
+                    </select>
+                </div>
+            </div>
+
+            {% if users %}
+                <div class="table-wrap">
+                    <table id="usersTable">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="id">ID</th>
+                                <th class="sortable" data-sort="username">Username</th>
+                                <th class="sortable" data-sort="role">Role</th>
+                                <th>Password</th>
+                                <th class="sortable" data-sort="last_login">Last Login</th>
+                                <th class="sortable" data-sort="cert_status">Cert Status</th>
+                                <th class="sortable" data-sort="cert_days_left">Days Left</th>
+                                <th>Subject</th>
+                                <th>Issuer</th>
+                                <th class="sortable" data-sort="cert_serial">Serial</th>
+                                <th class="sortable" data-sort="cert_valid_to">Valid To</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="usersTableBody">
+                            {% for user in users %}
+                            <tr
+                                class="user-row"
+                                data-id="{{ user.id }}"
+                                data-username="{{ user.username }}"
+                                data-role="{{ user.role }}"
+                                data-last_login="{{ user.last_login if user.last_login else '' }}"
+                                data-cert_status="{{ user.cert_status }}"
+                                data-cert_days_left="{{ user.cert_days_left if user.cert_days_left is not none else -99999 }}"
+                                data-cert_serial="{{ user.cert_serial if user.cert_serial else '' }}"
+                                data-cert_valid_to="{{ user.cert_valid_to if user.cert_valid_to else '' }}"
+                            >
+                                <td>{{ user.id }}</td>
+                                <td>{{ user.username }}</td>
+                                <td>
+                                    {% if user.role == "admin" %}
+                                        <span class="badge badge-admin">admin</span>
+                                    {% else %}
+                                        <span class="badge badge-user">user</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge badge-safe">Argon2id hashed</span>
+                                </td>
+                                <td>{{ user.last_login if user.last_login else "—" }}</td>
+                                <td>
+                                    <span class="badge {{ user.cert_css }}">
+                                        {{ user.cert_status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if user.cert_days_left is not none %}
+                                        {{ user.cert_days_left }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>{{ user.cert_subject if user.cert_subject else "—" }}</td>
+                                <td>{{ user.cert_issuer if user.cert_issuer else "—" }}</td>
+                                <td>{{ user.cert_serial if user.cert_serial else "—" }}</td>
+                                <td>{{ user.cert_valid_to if user.cert_valid_to else "—" }}</td>
+                                <td>
+                                    <form
+                                        method="post"
+                                        action="/admin/delete-user/{{ user.id }}"
+                                        class="inline-form delete-user-form"
+                                        data-username="{{ user.username }}"
+                                    >
+                                        <button class="btn btn-danger" type="submit">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                    <div id="noResultsMessage" class="empty-state" style="display: none; margin-top: 16px;">
+                        Hech qanday foydalanuvchi topilmadi.
+                    </div>
+
+                    <div class="pagination-bar">
+                        <button class="btn btn-secondary" id="prevPageBtn" type="button">Oldingi</button>
+                        <span id="pageIndicator" class="page-indicator">1 / 1</span>
+                        <button class="btn btn-secondary" id="nextPageBtn" type="button">Keyingi</button>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-state">Hozircha foydalanuvchilar mavjud emas.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if toast_message %}
+    <div id="toast" class="toast toast-success">
+        {{ toast_message }}
+    </div>
+    {% endif %}
+
+    <script src="/static/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Secure TLS Project</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="page-center">
+        <div class="card auth-card">
+            <h1>Secure Login</h1>
+            <p class="muted">
+                Tizimga xavfsiz kirish uchun login va parolingizni kiriting.
+            </p>
+
+            {% if error %}
+                <div class="alert alert-error">{{ error }}</div>
+            {% endif %}
+
+            <form method="post" action="/login">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" placeholder="Masalan: admin1" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="Parolingizni kiriting" required>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-primary" type="submit">Login</button>
+                    <a class="btn btn-secondary" href="/register">Register</a>
+                </div>
+            </form>
+
+            <p class="footer-note">
+                TLS, client certificate va Argon2id himoyasi yoqilgan.
+            </p>
+        </div>
+    </div>
+</body>
+</html>
